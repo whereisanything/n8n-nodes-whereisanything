@@ -1,0 +1,11 @@
+{
+	"node": "n8n-nodes-whereisanything.whereIsAnything",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": ["Data & Storage"],
+	"alias": ["geocode", "map", "address", "place", "location", "openstreetmap"],
+	"resources": {
+		"credentialDocumentation": [{ "url": "https://whereisanything.com/docs#api-keys" }],
+		"primaryDocumentation": [{ "url": "https://whereisanything.com/docs" }]
+	}
+}

@@ -34,4 +34,4 @@ None are needed: without a key you have 60 questions per hour and 200 per day pe
 
 Questions that need the web can take 15 seconds or more. Show the credit "© OpenStreetMap contributors" with the results.
 
-[API reference](https://whereisanything.com/docs) · [Terms](https://whereisanything.com/terms) · MIT licence
+[Guide](https://whereisanything.com/integrations/n8n) · [API reference](https://whereisanything.com/docs) · [Terms](https://whereisanything.com/terms) · MIT licence

@@ -98,7 +98,8 @@ export class WhereIsAnything implements INodeType {
 							{ name: 'Whole Answer', value: 'answer' },
 						],
 						default: 'places',
-						description: 'When nothing fits, both give one item with found set to false',
+						description:
+							'In a list the first 10 places are complete, the others hold only a position. When nothing fits, you get one item with found set to false.',
 					},
 				],
 			},

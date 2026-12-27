@@ -6,6 +6,6 @@
 	"alias": ["geocode", "map", "address", "place", "location", "openstreetmap"],
 	"resources": {
 		"credentialDocumentation": [{ "url": "https://whereisanything.com/docs#api-keys" }],
-		"primaryDocumentation": [{ "url": "https://whereisanything.com/docs" }]
+		"primaryDocumentation": [{ "url": "https://whereisanything.com/integrations/n8n" }]
 	}
 }

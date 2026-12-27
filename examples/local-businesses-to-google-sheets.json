@@ -1,0 +1,403 @@
+{
+  "name": "Build a list of local businesses in Google Sheets with Where Is Anything",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"searches\": [\n    \"dentists in Colmar\",\n    \"dentists in Schiltigheim\",\n    \"plumbers in Strasbourg\"\n  ]\n}",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000002",
+      "name": "My Searches",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "searches",
+        "options": {
+          "destinationFieldName": "search"
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000003",
+      "name": "One Item per Search",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "question": "={{ $json.search }}",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000004",
+      "name": "Find Businesses",
+      "type": "n8n-nodes-whereisanything.whereIsAnything",
+      "typeVersion": 1,
+      "position": [
+        660,
+        300
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.found }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.position_only === true }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c3",
+              "leftValue": "={{ $json.name }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000005",
+      "name": "Keep Complete Rows",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f0",
+              "name": "id",
+              "value": "={{ $json.osm || [$json.name, $json.lat, $json.lon].join('|') }}",
+              "type": "string"
+            },
+            {
+              "id": "f1",
+              "name": "name",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "f2",
+              "name": "address",
+              "value": "={{ $json.address || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f3",
+              "name": "phone",
+              "value": "={{ $json.phone || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f4",
+              "name": "website",
+              "value": "={{ $json.website || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f5",
+              "name": "email",
+              "value": "={{ $json.email || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f6",
+              "name": "opening_hours",
+              "value": "={{ $json.opening_hours || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "f7",
+              "name": "lat",
+              "value": "={{ $json.lat }}",
+              "type": "number"
+            },
+            {
+              "id": "f8",
+              "name": "lon",
+              "value": "={{ $json.lon }}",
+              "type": "number"
+            },
+            {
+              "id": "f9",
+              "name": "search",
+              "value": "={{ $json.query }}",
+              "type": "string"
+            },
+            {
+              "id": "f10",
+              "name": "full_list",
+              "value": "={{ 'https://whereisanything.com/?q=' + encodeURIComponent($json.query) }}",
+              "type": "string"
+            },
+            {
+              "id": "f11",
+              "name": "source",
+              "value": "={{ $json.attribution }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000006",
+      "name": "Choose Columns",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "compare": "selectedFields",
+        "fieldsToCompare": "id",
+        "options": {}
+      },
+      "id": "00000000-0000-4000-8000-000000000007",
+      "name": "Remove Repeats",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": []
+        },
+        "options": {
+          "cellFormat": "RAW"
+        }
+      },
+      "id": "00000000-0000-4000-8000-000000000008",
+      "name": "Save to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1700,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Build a list of local businesses in Google Sheets\n\n### How it works\n1. You write searches in plain words, such as `dentists in Colmar`. Mix trades and cities as you like.\n2. The Where Is Anything node finds up to 10 complete businesses for each search.\n3. Repeated businesses and rows without details are removed.\n4. Each business becomes one row: name, address, phone, website, email and opening hours, where the map has them. Run it again and rows are updated, not repeated.\n\n### Setup\n1. Install the community node `n8n-nodes-whereisanything` (tested with 0.1.1, [how to install](https://docs.n8n.io/integrations/community-nodes/installation/)).\n2. Create a Google Sheet with this first row, one word per column: id, name, address, phone, website, email, opening_hours, lat, lon, search, full_list, source.\n3. In **Save to Google Sheets**, connect your account, then choose the file and the sheet.\n4. Change the list in **My Searches** and run.\n\n### Customization\n- No key is needed for 60 searches an hour. A [free key](https://whereisanything.com/account) gives 600.\n- The column `full_list` opens the complete list on whereisanything.com, where files are paid.\n- Swap Google Sheets for Airtable, a CRM or a database.",
+        "width": 500,
+        "height": 680
+      },
+      "id": "00000000-0000-4000-8000-000000000009",
+      "name": "Note 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        -60
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Search\nOne search per line in **My Searches**.\nUp to 10 complete businesses come back for each.",
+        "width": 660,
+        "height": 340,
+        "color": 7
+      },
+      "id": "00000000-0000-4000-8000-000000000010",
+      "name": "Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        180,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Clean\nKeep complete rows, choose the columns, remove repeats.",
+        "width": 660,
+        "height": 340,
+        "color": 7
+      },
+      "id": "00000000-0000-4000-8000-000000000011",
+      "name": "Note 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        920,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Save\nAdds new rows, updates known ones.",
+        "width": 260,
+        "height": 340,
+        "color": 7
+      },
+      "id": "00000000-0000-4000-8000-000000000012",
+      "name": "Note 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1640,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "My Searches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "My Searches": {
+      "main": [
+        [
+          {
+            "node": "One Item per Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One Item per Search": {
+      "main": [
+        [
+          {
+            "node": "Find Businesses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Businesses": {
+      "main": [
+        [
+          {
+            "node": "Keep Complete Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Complete Rows": {
+      "main": [
+        [
+          {
+            "node": "Choose Columns",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Choose Columns": {
+      "main": [
+        [
+          {
+            "node": "Remove Repeats",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Repeats": {
+      "main": [
+        [
+          {
+            "node": "Save to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-whereisanything",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "n8n node for Where Is Anything: ask where anything is in plain words, get places, addresses, trails and lists as data",
   "license": "MIT",
   "homepage": "https://whereisanything.com/integrations/n8n",
